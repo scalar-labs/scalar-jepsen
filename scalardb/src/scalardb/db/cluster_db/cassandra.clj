@@ -15,10 +15,13 @@
 (def ^:private ^:const CASSANDRA_PASSWORD "cassandra")
 (def ^:private ^:const CASSANDRA_REPLICA_COUNT 3)
 (def ^:private ^:const CASSANDRA_CHART_VERSION "12.3.10")
+(def ^:private ^:const CASSANDRA_VERSION "5.0.9")
+(def ^:private ^:const CASSANDRA_DATA_DIR "/var/lib/cassandra")
 (def ^:private ^:const CASSANDRA_IMAGE
-  "docker.io/bitnamilegacy/cassandra:5.0.5-debian-12-r7")
+  (str "docker.io/library/cassandra:" CASSANDRA_VERSION))
 (def ^:private ^:const PREPARE_CONFIG_COMMAND
-  (str "cp -R /opt/bitnami/cassandra/conf.default/. /work/ && "
+  (str "cp -R /etc/cassandra/. /work/ && "
+       "sed -i 's/^commitlog_sync:.*/commitlog_sync: batch/' /work/cassandra.yaml && "
        "sed -i '/^commitlog_sync_period:/d' /work/cassandra.yaml"))
 
 (defn- internal-contact-points
@@ -57,8 +60,12 @@
             :dbUser.password CASSANDRA_PASSWORD
             :replicaCount CASSANDRA_REPLICA_COUNT
             :persistence.enabled true
+            :persistence.mountPath CASSANDRA_DATA_DIR
+            ;; The official entrypoint needs root to chown the data/config,
+            ;; and Chaos Mesh needs a writable root filesystem.
             ;; See the comment in the PostgreSQL backend.
-            :containerSecurityContext.readOnlyRootFilesystem false
+            :containerSecurityContext.enabled false
+            :podSecurityContext.enabled false
             :service.type "LoadBalancer"
             :jvm.maxHeapSize "1024M"
             :jvm.newHeapSize "256M"
@@ -67,8 +74,9 @@
             :resources.requests.memory "1Gi"
             :resources.limits.cpu "1"
             :resources.limits.memory "2Gi"
-            "extraEnvVars[0].name" "CASSANDRA_CFG_YAML_COMMITLOG_SYNC"
-            "extraEnvVars[0].value" "batch"
+            "command[0]" "/usr/local/bin/docker-entrypoint.sh"
+            "command[1]" "cassandra"
+            "command[2]" "-f"
             "initContainers[0].name" "prepare-cassandra-config"
             "initContainers[0].image" CASSANDRA_IMAGE
             "initContainers[0].command[0]" "bash"
@@ -78,9 +86,10 @@
             "initContainers[0].volumeMounts[0].mountPath" "/work"
             "initContainers[0].volumeMounts[0].subPath" "app-default-conf-dir"
             "extraVolumeMounts[0].name" "empty-dir"
-            "extraVolumeMounts[0].mountPath" "/opt/bitnami/cassandra/conf.default"
+            "extraVolumeMounts[0].mountPath" "/etc/cassandra"
             "extraVolumeMounts[0].subPath" "app-default-conf-dir"
-            :image.repository "bitnamilegacy/cassandra"
+            :image.repository "library/cassandra"
+            :image.tag CASSANDRA_VERSION
             :volumePermissions.image.repository "bitnamilegacy/os-shell"
             :metrics.image.repository "bitnamilegacy/cassandra-exporter"
             :global.security.allowInsecureImages true}}))
@@ -107,11 +116,11 @@
 
   ClusterDbFileOptions
   (file-io-options [_]
-    ;; The persistent volume is mounted at /bitnami/cassandra and holds the
+    ;; The persistent volume is mounted at /var/lib/cassandra and holds the
     ;; SSTables, the commit log, the hints and the saved caches. Fault the
     ;; whole volume so a write can't reach any of them.
-    {:volume-path "/bitnami/cassandra"
-     :file-path "/bitnami/cassandra/**/*"
+    {:volume-path CASSANDRA_DATA_DIR
+     :file-path (str CASSANDRA_DATA_DIR "/**/*")
      :pod-selector {"app.kubernetes.io/instance" CASSANDRA_NAME
                     "app.kubernetes.io/name" "cassandra"}
      :container-names ["cassandra"]})
