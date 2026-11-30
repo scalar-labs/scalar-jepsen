@@ -103,7 +103,10 @@
   (invoke! [_ test op]
     (if-let [tx (try (scalar/start-transaction test)
                      (catch Exception e (warn e "Starting a transaction failed")))]
-      (let [[seq-id txn] (:value op)]
+      (let [[seq-id txn] (:value op)
+            ;; Record the transaction ID in every completion so that an op in
+            ;; an anomaly can be matched with the IDs in the ScalarDB logs
+            op (assoc op :tx-id (.getId tx))]
         (try
           (when (<= @(:table-id test) seq-id)
             ;; add tables for the next sequence

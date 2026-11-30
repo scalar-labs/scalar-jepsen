@@ -53,6 +53,7 @@
 (def mock-transaction
   (reify
     DistributedTransaction
+    (getId [_] "test-tx")
     (^Optional get [_ ^Get g] (mock-get g))
     (^void put [_ ^Put p] (mock-put p))
     (^void commit [_] (swap! commit-count inc))
@@ -61,6 +62,7 @@
 (def mock-transaction-throws-exception
   (reify
     DistributedTransaction
+    (getId [_] "failed-tx")
     (^Optional get [_ ^Get _] (throw (CrudException. "get failed" nil)))
     (^void put [_ ^Put _] (throw (CrudException. "put failed" nil)))
     (^void commit [_] (throw (CommitException. "commit failed" nil)))
@@ -113,7 +115,8 @@
         (is (= 1 @commit-count))
         (is (= {0 {} 1 {:val 1} 2 {} 3 {:val 2}}
                @test-records))
-        (is (= :ok (:type result)))))))
+        (is (= :ok (:type result)))
+        (is (= "test-tx" (:tx-id result)))))))
 
 (deftest write-read-client-invoke-crud-exception-test
   (binding [rollback-count (atom 0)]
@@ -130,7 +133,8 @@
         (is (spy/called-once? scalar/start-transaction))
         (is (spy/called-once? scalar/try-reconnection!))
         (is (= 1 @rollback-count))
-        (is (= :fail (:type result)))))))
+        (is (= :fail (:type result)))
+        (is (= "failed-tx" (:tx-id result)))))))
 
 (deftest write-read-client-invoke-unknown-exception-test
   (binding [get-count (atom 0)
@@ -153,5 +157,6 @@
         (is (= 2 @get-count))
         (is (= 1 @put-count))
         (is (= :info (:type result)))
+        (is (= "unknown-state-tx" (:tx-id result)))
         (is (= "unknown-state-tx" (get-in result
                                           [:error :unknown-tx-status])))))))
