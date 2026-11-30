@@ -34,7 +34,7 @@
   (start! [_ test]
     (helm/install! test {:release YUGABYTEDB_NAME
                          :chart "yugabytedb/yugabyte"
-                         :version "2024.2.8"
+                         :version "2025.2.9"
                          :set {:replicas.master 1
                                :replicas.tserver 1
                                :replicas.totalMasters 1
