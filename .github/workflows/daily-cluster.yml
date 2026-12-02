@@ -351,6 +351,7 @@ jobs:
       uses: helm/kind-action@v1.14.0
       with:
         cluster_name: test-cluster
+        config: .github/kind-config.yaml
 
     - name: Install MetalLB
       run: |
