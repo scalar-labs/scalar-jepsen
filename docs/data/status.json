@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-02T13:12:48Z",
+  "last_updated": "2026-12-02T14:14:21Z",
   "suites": {
     "scalardb": {
       "workflow": "Daily ScalarDB test",
@@ -1075,6 +1075,11 @@
       "tests": {
         "nemesis-crash": [
           {
+            "date": "2026-12-02",
+            "status": "timeout",
+            "run_id": 46898628081
+          },
+          {
             "date": "2026-12-01",
             "status": "timeout",
             "run_id": 46663447791
@@ -1218,15 +1223,15 @@
             "date": "2026-10-29",
             "status": "success",
             "run_id": 40888044086
-          },
-          {
-            "date": "2026-10-28",
-            "status": "success",
-            "run_id": 40702444883
           }
         ],
         "nemesis-none": [
           {
+            "date": "2026-12-02",
+            "status": "timeout",
+            "run_id": 46898628081
+          },
+          {
             "date": "2026-12-01",
             "status": "timeout",
             "run_id": 46663447791
@@ -1370,14 +1375,14 @@
             "date": "2026-10-29",
             "status": "success",
             "run_id": 40888044086
-          },
-          {
-            "date": "2026-10-28",
-            "status": "success",
-            "run_id": 40702444883
           }
         ],
         "nemesis-partition": [
+          {
+            "date": "2026-12-02",
+            "status": "timeout",
+            "run_id": 46898628081
+          },
           {
             "date": "2026-12-01",
             "status": "timeout",
@@ -1522,11 +1527,6 @@
             "date": "2026-10-29",
             "status": "success",
             "run_id": 40888044086
-          },
-          {
-            "date": "2026-10-28",
-            "status": "success",
-            "run_id": 40702444883
           }
         ]
       }
