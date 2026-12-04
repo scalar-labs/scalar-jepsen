@@ -17,8 +17,8 @@
   (doseq [[backend-name backend expected]
           [[:cassandra
             (cassandra/gen-cluster-db)
-            {:volume-path "/bitnami/cassandra"
-             :file-path "/bitnami/cassandra/**/*"
+            {:volume-path "/var/lib/cassandra"
+             :file-path "/var/lib/cassandra/**/*"
              :pod-selector {"app.kubernetes.io/instance"
                             "cassandra-scalardb-cluster"
                             "app.kubernetes.io/name" "cassandra"}

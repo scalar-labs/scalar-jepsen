@@ -31,19 +31,31 @@
     (is (= "600s" (:timeout @install-opts)))
     (is (= 3 (get-in @install-opts [:set :replicaCount])))
     (is (true? (get-in @install-opts [:set :persistence.enabled])))
-    (is (= "CASSANDRA_CFG_YAML_COMMITLOG_SYNC"
-           (get-in @install-opts [:set "extraEnvVars[0].name"])))
-    (is (= "batch"
-           (get-in @install-opts [:set "extraEnvVars[0].value"])))
+    (is (= "/var/lib/cassandra"
+           (get-in @install-opts [:set :persistence.mountPath])))
+    (is (= "library/cassandra"
+           (get-in @install-opts [:set :image.repository])))
+    (is (= "5.0.9" (get-in @install-opts [:set :image.tag])))
+    (is (false? (get-in @install-opts
+                        [:set :containerSecurityContext.enabled])))
+    (is (false? (get-in @install-opts [:set :podSecurityContext.enabled])))
+    (is (= "/usr/local/bin/docker-entrypoint.sh"
+           (get-in @install-opts [:set "command[0]"])))
+    (is (= "cassandra" (get-in @install-opts [:set "command[1]"])))
+    (is (= "-f" (get-in @install-opts [:set "command[2]"])))
     (is (= "prepare-cassandra-config"
            (get-in @install-opts [:set "initContainers[0].name"])))
-    (is (= (str "cp -R /opt/bitnami/cassandra/conf.default/. /work/ && "
+    (is (= "docker.io/library/cassandra:5.0.9"
+           (get-in @install-opts [:set "initContainers[0].image"])))
+    (is (= (str "cp -R /etc/cassandra/. /work/ && "
+                "sed -i 's/^commitlog_sync:.*/commitlog_sync: batch/' "
+                "/work/cassandra.yaml && "
                 "sed -i '/^commitlog_sync_period:/d' /work/cassandra.yaml")
            (get-in @install-opts [:set "initContainers[0].args[0]"])))
     (is (= "app-default-conf-dir"
            (get-in @install-opts
                    [:set "initContainers[0].volumeMounts[0].subPath"])))
-    (is (= "/opt/bitnami/cassandra/conf.default"
+    (is (= "/etc/cassandra"
            (get-in @install-opts
                    [:set "extraVolumeMounts[0].mountPath"])))
     (is (= "app-default-conf-dir"
