@@ -122,7 +122,7 @@ jobs:
         fi
 
     - name: Resolve dependencies
-      timeout-minutes: 45
+      timeout-minutes: 90
       run: |
         for i in 1 2 3 4 5; do
           if docker exec jepsen-control bash -c "cd /scalar-jepsen/scalardl && timeout 900 lein deps"; then
@@ -138,6 +138,7 @@ jobs:
       uses: ./.github/actions/download-cassandra
 
     - name: Install Cassandra test tool
+      timeout-minutes: 90
       run: |
         for i in 1 2 3 4 5; do
           if docker exec jepsen-control bash -c "cd /scalar-jepsen/cassandra && timeout 900 lein install"; then

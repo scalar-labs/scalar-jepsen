@@ -196,6 +196,7 @@ jobs:
           -PgprPassword="${{ secrets.CR_PAT }}"
 
     - name: Resolve dependencies
+      timeout-minutes: 90
       run: |
         cd scalardb
 
