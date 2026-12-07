@@ -5,9 +5,61 @@ on:
     - cron: "0 10 * * 0-5"
 
 jobs:
+  resolve-deps:
+    name: Resolve dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Setup Java
+      uses: actions/setup-java@v5
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - name: Install leiningen
+      uses: DeLaGuardo/setup-clojure@13
+      with:
+        lein: latest
+
+    - name: Cache epoch
+      id: epoch
+      run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore m2 repository
+      uses: actions/cache/restore@v5
+      with:
+        path: ~/.m2
+        key: ${{ runner.os }}-m2-${{ hashFiles('**/project.clj') }}-${{ steps.epoch.outputs.week }}
+        restore-keys: |
+          ${{ runner.os }}-m2-${{ hashFiles('**/project.clj') }}-
+          ${{ runner.os }}-m2-
+
+    - name: Resolve cluster dependencies
+      run: |
+        cd scalardb
+        for i in 1 2 3 4 5; do
+          if timeout 900 lein with-profile cluster deps; then
+            exit 0
+          fi
+          echo "Attempt $i failed, retrying..."
+          sleep $((i * 30 + RANDOM % 15))
+        done
+        exit 1
+
+    - name: Save m2 repository
+      uses: actions/cache/save@v5
+      with:
+        path: ~/.m2
+        key: ${{ runner.os }}-m2-${{ hashFiles('**/project.clj') }}-${{ steps.epoch.outputs.week }}
+
   daily-cluster:
     name: "ScalarDB Cluster / ${{ matrix.tests.name }}"
 
+    needs: resolve-deps
     runs-on: ubuntu-latest
 
     permissions:
@@ -336,12 +388,17 @@ jobs:
       with:
         lein: latest
 
-    - name: Cache m2 repository
-      uses: actions/cache@v5
+    - name: Cache epoch
+      id: epoch
+      run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore m2 repository
+      uses: actions/cache/restore@v5
       with:
         path: ~/.m2
-        key: ${{ runner.os }}-m2-${{ hashFiles('**/project.clj') }}
+        key: ${{ runner.os }}-m2-${{ hashFiles('**/project.clj') }}-${{ steps.epoch.outputs.week }}
         restore-keys: |
+          ${{ runner.os }}-m2-${{ hashFiles('**/project.clj') }}-
           ${{ runner.os }}-m2-
 
     - name: Set up Docker
@@ -383,6 +440,18 @@ jobs:
           name: l2adv
           namespace: metallb-system
         EOF
+
+    - name: Resolve dependencies
+      run: |
+        cd scalardb
+        for i in 1 2 3 4 5; do
+          if timeout 900 lein with-profile cluster deps; then
+            exit 0
+          fi
+          echo "Attempt $i failed, retrying..."
+          sleep $((i * 30 + RANDOM % 15))
+        done
+        exit 1
 
     - name: ${{ matrix.tests.name }}
       id: run-test

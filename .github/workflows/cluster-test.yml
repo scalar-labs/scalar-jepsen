@@ -119,12 +119,17 @@ jobs:
       with:
         lein: latest
 
+    - name: Cache epoch
+      id: epoch
+      run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
     - name: Cache m2 repository
       uses: actions/cache@v5
       with:
         path: ~/.m2
-        key: ${{ runner.os }}-m2-${{ hashFiles('**/project.clj') }}
+        key: ${{ runner.os }}-m2-${{ hashFiles('**/project.clj') }}-${{ steps.epoch.outputs.week }}
         restore-keys: |
+          ${{ runner.os }}-m2-${{ hashFiles('**/project.clj') }}-
           ${{ runner.os }}-m2-
 
     - name: Set up Kind cluster
@@ -190,12 +195,25 @@ jobs:
           -PgprUsername="${{ github.repository_owner }}" \
           -PgprPassword="${{ secrets.CR_PAT }}"
 
-    - name: Run ScalarDB Cluster test
+    - name: Resolve dependencies
       run: |
         cd scalardb
 
         # Replace the ScalarDB Cluster version in project.clj
         sed -i "s/4.0.0-SNAPSHOT/${{ github.event.inputs.scalardb_cluster_version }}/g" project.clj
+
+        for i in 1 2 3 4 5; do
+          if timeout 900 lein with-profile cluster deps; then
+            exit 0
+          fi
+          echo "Attempt $i failed, retrying..."
+          sleep $((i * 30 + RANDOM % 15))
+        done
+        exit 1
+
+    - name: Run ScalarDB Cluster test
+      run: |
+        cd scalardb
 
         OPTS=" --time-limit ${{ github.event.inputs.time_limit }}"
         OPTS+=" --workload ${{ github.event.inputs.workload }}"
