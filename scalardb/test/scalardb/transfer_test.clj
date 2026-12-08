@@ -76,6 +76,22 @@
     (^void commit [_] (throw (UnknownTransactionStatusException. "unknown state" nil)))
     (^void rollback [_] (swap! rollback-count inc))))
 
+(defn- mock-piggyback-transaction
+  "Mimics the ScalarDB Cluster client with piggyback-begin: getId throws until
+  the first operation begins the transaction"
+  []
+  (let [begun? (atom false)]
+    (reify
+      DistributedTransaction
+      (^String getId [_]
+        (if @begun?
+          "piggyback-tx"
+          (throw (IllegalStateException. "not begun"))))
+      (^Optional get [_ ^Get g] (reset! begun? true) (mock-get g))
+      (^void put [_ ^Put p] (reset! begun? true) (mock-put p))
+      (^void commit [_] (reset! begun? true) (swap! commit-count inc))
+      (^void rollback [_] (swap! rollback-count inc)))))
+
 (deftest transfer-client-init-test
   (binding [test-records (atom {0 0 1 0 2 0 3 0 4 0})
             put-count (atom 0)
@@ -124,6 +140,25 @@
         (is (spy/called-once? scalar/start-transaction))
         (is (= 2 @get-count))
         (is (= 2 @put-count))
+        (is (= 1 @commit-count))
+        (is (= {0 -10 1 10 2 0 3 0 4 0} @test-records))
+        (is (= :ok (:type result)))))))
+
+(deftest transfer-client-transfer-piggyback-begin-test
+  (binding [test-records (atom {0 0 1 0 2 0 3 0 4 0})
+            get-count (atom 0)
+            put-count (atom 0)
+            commit-count (atom 0)]
+    (with-redefs [scalar/start-transaction (spy/stub (mock-piggyback-transaction))
+                  scalar/try-reconnection! (spy/spy)]
+      (let [client (client/open! (transfer/->TransferClient (atom false) 5 100 1)
+                                 nil nil)
+            result (client/invoke! client
+                                   nil
+                                   {:type :invoke
+                                    :f :transfer
+                                    :value [{:from 0 :to 1 :amount 10}]})]
+        (is (spy/not-called? scalar/try-reconnection!))
         (is (= 1 @commit-count))
         (is (= {0 -10 1 10 2 0 3 0 4 0} @test-records))
         (is (= :ok (:type result)))))))

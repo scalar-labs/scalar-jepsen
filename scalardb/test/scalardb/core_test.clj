@@ -129,6 +129,13 @@
   (let [test {:transaction (atom mock-tx-manager)}]
     (is (= mock-transaction (scalar/start-transaction test)))))
 
+(deftest tx-id-test
+  (is (= "tx" (scalar/tx-id (reify DistributedTransaction
+                              (getId [_] "tx")))))
+  (is (nil? (scalar/tx-id (reify DistributedTransaction
+                            (getId [_]
+                              (throw (IllegalStateException. "not begun"))))))))
+
 (deftest check-transaction-states-test
   (with-redefs [scalar/create-service-instance (spy/stub mock-storage)]
     (let [test {:storage (atom nil)}]

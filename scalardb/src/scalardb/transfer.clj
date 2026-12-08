@@ -86,7 +86,7 @@
 
 (defn- tx-transfer
   [tx from to amount]
-  (infof "Transferring %d from %d to %d (tx: %s)" amount from to (.getId tx))
+  (infof "Transferring %d from %d to %d (tx: %s)" amount from to (scalar/tx-id tx))
   (let [fromResult (.get tx (prepare-get from))
         toResult (.get tx (prepare-get to))]
     (infof "fromID: %d, the balance: %d, the version: %d (tx: %s)" from (get-balance fromResult) (get-version fromResult) (.getId tx))

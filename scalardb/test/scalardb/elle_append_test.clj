@@ -77,6 +77,31 @@
     (^void commit [_] (throw (UnknownTransactionStatusException. "unknown state" nil)))
     (^void rollback [_] (swap! rollback-count inc))))
 
+(defn- mock-piggyback-transaction
+  "Mimics the ScalarDB Cluster client with piggyback-begin: getId throws until
+  the first operation begins the transaction"
+  []
+  (let [begun? (atom false)]
+    (reify
+      DistributedTransaction
+      (getId [_]
+        (if @begun?
+          "piggyback-tx"
+          (throw (IllegalStateException. "not begun"))))
+      (^Optional get [_ ^Get g] (reset! begun? true) (mock-get g))
+      (^void put [_ ^Put p] (reset! begun? true) (mock-put p))
+      (^void commit [_] (reset! begun? true) (swap! commit-count inc))
+      (^void rollback [_] (swap! rollback-count inc)))))
+
+(def mock-not-begun-transaction-throws-exception
+  (reify
+    DistributedTransaction
+    (getId [_] (throw (IllegalStateException. "not begun")))
+    (^Optional get [_ ^Get _] (throw (CrudException. "get failed" nil)))
+    (^void put [_ ^Put _] (throw (CrudException. "put failed" nil)))
+    (^void commit [_] (throw (CommitException. "commit failed" nil)))
+    (^void rollback [_] (swap! rollback-count inc))))
+
 (deftest append-client-init-test
   (with-redefs [scalar/setup-transaction-tables (spy/spy)
                 scalar/prepare-transaction-service! (spy/spy)]
@@ -136,6 +161,42 @@
         (is (= 1 @rollback-count))
         (is (= :fail (:type result)))
         (is (= "failed-tx" (:tx-id result)))))))
+
+(deftest append-client-invoke-piggyback-begin-test
+  (binding [test-records (atom {0 {} 1 {} 2 {} 3 {} 4 {}})
+            get-count (atom 0)
+            put-count (atom 0)
+            commit-count (atom 0)]
+    (with-redefs [scalar/start-transaction (spy/stub (mock-piggyback-transaction))]
+      (let [client (client/open! (elle-append/->AppendClient (atom false))
+                                 nil nil)
+            result (client/invoke! client
+                                   {:isolation-level :serializable
+                                    :table-id (atom 1)}
+                                   {:type :invoke
+                                    :f :txn
+                                    :value [0
+                                            [[:r 1 nil]
+                                             [:append 1 0]]]})]
+        (is (= 1 @commit-count))
+        (is (= :ok (:type result)))
+        (is (= "piggyback-tx" (:tx-id result)))))))
+
+(deftest append-client-invoke-not-begun-test
+  (binding [rollback-count (atom 0)]
+    (with-redefs [scalar/start-transaction (spy/stub mock-not-begun-transaction-throws-exception)
+                  scalar/try-reconnection! (spy/spy)]
+      (let [client (client/open! (elle-append/->AppendClient (atom false))
+                                 nil nil)
+            result (client/invoke! client
+                                   {:isolation-level :serializable
+                                    :table-id (atom 1)}
+                                   {:type :invoke
+                                    :f :txn
+                                    :value [0 [[:r 1 nil]]]})]
+        (is (= 1 @rollback-count))
+        (is (= :fail (:type result)))
+        (is (nil? (:tx-id result)))))))
 
 (deftest append-client-invoke-unknown-exception-test
   (binding [get-count (atom 0)
