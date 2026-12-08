@@ -121,18 +121,6 @@ jobs:
           docker cp m2-cache/. jepsen-control:/root/.m2/
         fi
 
-    - name: Resolve dependencies
-      timeout-minutes: 90
-      run: |
-        for i in 1 2 3 4 5; do
-          if docker exec jepsen-control bash -c "cd /scalar-jepsen/scalardl && timeout 900 lein deps"; then
-            exit 0
-          fi
-          echo "Attempt $i failed, retrying..."
-          sleep $((i * 30 + RANDOM % 15))
-        done
-        exit 1
-
     - name: Download Cassandra
       id: cassandra
       uses: ./.github/actions/download-cassandra
@@ -142,6 +130,18 @@ jobs:
       run: |
         for i in 1 2 3 4 5; do
           if docker exec jepsen-control bash -c "cd /scalar-jepsen/cassandra && timeout 900 lein install"; then
+            exit 0
+          fi
+          echo "Attempt $i failed, retrying..."
+          sleep $((i * 30 + RANDOM % 15))
+        done
+        exit 1
+
+    - name: Resolve dependencies
+      timeout-minutes: 90
+      run: |
+        for i in 1 2 3 4 5; do
+          if docker exec jepsen-control bash -c "cd /scalar-jepsen/scalardl && timeout 900 lein deps"; then
             exit 0
           fi
           echo "Attempt $i failed, retrying..."
