@@ -98,26 +98,38 @@
   (invoke! [_ test op]
     (if-let [tx (try (scalar/start-transaction test)
                      (catch Exception e (warn e "Starting tx failed")))]
-      (let [[seq-id txn] (:value op)
-            ;; Record the transaction ID in every completion so that an op in
-            ;; an anomaly can be matched with the IDs in the ScalarDB logs
-            op (assoc op :tx-id (.getId tx))]
+      ;; Record the transaction ID in every completion so that an op in an
+      ;; anomaly can be matched with the IDs in the ScalarDB logs. Read it at
+      ;; completion, not here: with piggyback-begin, the transaction has not
+      ;; begun yet.
+      (let [[seq-id txn] (:value op)]
         (try
           (when (<= @(:table-id test) seq-id)
             ;; add tables for the next sequence
             (add-tables test (inc seq-id)))
           (let [txn' (mapv (partial tx-execute seq-id tx) txn)]
             (.commit tx)
-            (assoc op :type :ok :value (independent/tuple seq-id txn')))
+            (assoc op
+                   :type :ok
+                   :value (independent/tuple seq-id txn')
+                   :tx-id (scalar/tx-id tx)))
           (catch UnknownTransactionStatusException e
-            (swap! (:unknown-tx test) conj (.getId tx))
-            (warn e "Unknown transaction: " (.getId tx))
-            (assoc op :type :info :error {:unknown-tx-status (.getId tx)}))
+            (if-let [id (scalar/tx-id tx)]
+              (do
+                (swap! (:unknown-tx test) conj id)
+                (warn e "Unknown transaction: " id)
+                (assoc op :type :info :tx-id id :error {:unknown-tx-status id}))
+              (do
+                (warn e "Unknown transaction status, but the transaction has not begun")
+                (assoc op :type :info :error {:unknown-tx-status nil}))))
           (catch Exception e
             (warn e "An error occurred during the transaction")
             (scalar/rollback-txs [tx])
             (scalar/try-reconnection! test scalar/prepare-transaction-service!)
-            (assoc op :type :fail :error {:crud-error (.getMessage e)}))))
+            (assoc op
+                   :type :fail
+                   :tx-id (scalar/tx-id tx)
+                   :error {:crud-error (.getMessage e)}))))
       (do
         (scalar/try-reconnection! test scalar/prepare-transaction-service!)
         (assoc op :type :fail :error {:tx-error "starting tx failed"}))))

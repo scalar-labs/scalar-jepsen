@@ -98,7 +98,7 @@
 
 (defn- tx-transfer
   [tx from to amount]
-  (infof "Transferring %d from %d to %d (tx: %s)" amount from to (.getId tx))
+  (infof "Transferring %d from %d to %d (tx: %s)" amount from to (scalar/tx-id tx))
   (let [^Result from-result (scan-for-latest tx (prepare-scan-for-latest from))
         ^Result to-result (scan-for-latest tx (prepare-scan-for-latest to))]
     (infof "fromID: %d, the latest balance: %d, the latest age: %d (tx: %s)" from (get-balance from-result) (get-age from-result) (.getId tx))

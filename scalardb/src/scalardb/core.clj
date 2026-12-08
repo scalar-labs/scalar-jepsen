@@ -140,6 +140,17 @@
   [test]
   (some-> test :transaction deref .start))
 
+(defn tx-id
+  "Returns the ID of the transaction, or nil if the transaction has not begun.
+  With piggyback-begin, the ScalarDB Cluster client begins a transaction with
+  its first operation, and getId throws until then. Logs a warning when it
+  returns nil, because nil is unexpected once an operation has succeeded."
+  [tx]
+  (try (.getId tx)
+       (catch IllegalStateException e
+         (warn "Could not get the transaction ID:" (.getMessage e))
+         nil)))
+
 (defn rollback-txs
   "Given transactions as a vector are rollbacked."
   [txs]
