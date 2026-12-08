@@ -114,16 +114,22 @@
                    :value (independent/tuple seq-id txn')
                    :tx-id (scalar/tx-id tx)))
           (catch UnknownTransactionStatusException e
-            (let [id (scalar/tx-id tx)]
-              (swap! (:unknown-tx test) conj id)
-              (warn e "Unknown transaction: " id)
-              (assoc op :type :info :tx-id id :error {:unknown-tx-status id})))
+            (if-let [id (scalar/tx-id tx)]
+              (do
+                (swap! (:unknown-tx test) conj id)
+                (warn e "Unknown transaction: " id)
+                (assoc op :type :info :tx-id id :error {:unknown-tx-status id}))
+              (do
+                (warn e "Unknown transaction status, but the transaction has not begun")
+                (assoc op :type :info :error {:unknown-tx-status nil}))))
           (catch Exception e
-            (let [id (scalar/tx-id tx)]
-              (warn e "An error occurred during the transaction")
-              (scalar/rollback-txs [tx])
-              (scalar/try-reconnection! test scalar/prepare-transaction-service!)
-              (assoc op :type :fail :tx-id id :error {:crud-error (.getMessage e)})))))
+            (warn e "An error occurred during the transaction")
+            (scalar/rollback-txs [tx])
+            (scalar/try-reconnection! test scalar/prepare-transaction-service!)
+            (assoc op
+                   :type :fail
+                   :tx-id (scalar/tx-id tx)
+                   :error {:crud-error (.getMessage e)}))))
       (do
         (scalar/try-reconnection! test scalar/prepare-transaction-service!)
         (assoc op :type :fail :error {:tx-error "starting tx failed"}))))

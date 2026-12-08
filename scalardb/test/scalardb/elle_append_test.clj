@@ -102,6 +102,17 @@
     (^void commit [_] (throw (CommitException. "commit failed" nil)))
     (^void rollback [_] (swap! rollback-count inc))))
 
+(def mock-not-begun-transaction-throws-unknown
+  "getId keeps throwing, as when write buffering begins and commits a
+  transaction with only blind writes in one batch"
+  (reify
+    DistributedTransaction
+    (getId [_] (throw (IllegalStateException. "not begun")))
+    (^Optional get [_ ^Get g] (mock-get g))
+    (^void put [_ ^Put p] (mock-put p))
+    (^void commit [_] (throw (UnknownTransactionStatusException. "unknown state" nil)))
+    (^void rollback [_] (swap! rollback-count inc))))
+
 (deftest append-client-init-test
   (with-redefs [scalar/setup-transaction-tables (spy/spy)
                 scalar/prepare-transaction-service! (spy/spy)]
@@ -222,3 +233,27 @@
         (is (= "unknown-state-tx" (:tx-id result)))
         (is (= "unknown-state-tx" (get-in result
                                           [:error :unknown-tx-status])))))))
+
+(deftest append-client-invoke-unknown-exception-not-begun-test
+  (binding [test-records (atom {0 {} 1 {} 2 {} 3 {} 4 {}})
+            get-count (atom 0)
+            put-count (atom 0)]
+    (with-redefs [scalar/start-transaction (spy/stub mock-not-begun-transaction-throws-unknown)
+                  scalar/try-reconnection! (spy/spy)]
+      (let [client (client/open! (elle-append/->AppendClient (atom false))
+                                 nil nil)
+            unknown-tx (atom #{})
+            result (client/invoke! client
+                                   {:isolation-level :serializable
+                                    :table-id (atom 1)
+                                    :unknown-tx unknown-tx}
+                                   {:type :invoke
+                                    :f :txn
+                                    :value [0
+                                            [[:r 1 nil]
+                                             [:append 1 0]]]})]
+        (is (spy/not-called? scalar/try-reconnection!))
+        (is (= :info (:type result)))
+        (is (nil? (:tx-id result)))
+        (is (= {:unknown-tx-status nil} (:error result)))
+        (is (empty? @unknown-tx))))))
