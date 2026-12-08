@@ -59,12 +59,17 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-gradle-
 
+    - name: Cache epoch
+      id: epoch
+      run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
     - name: Cache m2 repository
       uses: actions/cache@v5
       with:
         path: m2-cache
-        key: ${{ runner.os }}-m2-dl-${{ hashFiles('**/project.clj') }}
+        key: ${{ runner.os }}-m2-dl-${{ hashFiles('**/project.clj') }}-${{ steps.epoch.outputs.week }}
         restore-keys: |
+          ${{ runner.os }}-m2-dl-${{ hashFiles('**/project.clj') }}-
           ${{ runner.os }}-m2-dl-
 
     - name: Build ScalarDL
@@ -121,8 +126,28 @@ jobs:
       uses: ./.github/actions/download-cassandra
 
     - name: Install Cassandra test tool
+      timeout-minutes: 90
       run: |
-        docker exec jepsen-control bash -c "cd /scalar-jepsen/cassandra && lein install"
+        for i in 1 2 3 4 5; do
+          if docker exec jepsen-control bash -c "cd /scalar-jepsen/cassandra && timeout 900 lein install"; then
+            exit 0
+          fi
+          echo "Attempt $i failed, retrying..."
+          sleep $((i * 30 + RANDOM % 15))
+        done
+        exit 1
+
+    - name: Resolve dependencies
+      timeout-minutes: 90
+      run: |
+        for i in 1 2 3 4 5; do
+          if docker exec jepsen-control bash -c "cd /scalar-jepsen/scalardl && timeout 900 lein deps"; then
+            exit 0
+          fi
+          echo "Attempt $i failed, retrying..."
+          sleep $((i * 30 + RANDOM % 15))
+        done
+        exit 1
 
     - name: Run ScalarDL Jepsen test (${{ matrix.tests.nemesis }})
       id: run-test
