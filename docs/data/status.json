@@ -1,11 +1,16 @@
 {
-  "last_updated": "2026-12-15T15:01:21Z",
+  "last_updated": "2026-12-15T17:05:18Z",
   "suites": {
     "scalardb": {
       "workflow": "Daily ScalarDB test",
       "tests": {
         "GroupCommit": [
           {
+            "date": "2026-12-15",
+            "status": "success",
+            "run_id": 49570958877
+          },
+          {
             "date": "2026-12-14",
             "status": "success",
             "run_id": 49317064497
@@ -149,15 +154,15 @@
             "date": "2026-11-11",
             "status": "timeout",
             "run_id": 43044562977
-          },
-          {
-            "date": "2026-11-10",
-            "status": "success",
-            "run_id": 42840441461
           }
         ],
         "OnePhaseCommit_SI": [
           {
+            "date": "2026-12-15",
+            "status": "timeout",
+            "run_id": 49570958877
+          },
+          {
             "date": "2026-12-14",
             "status": "success",
             "run_id": 49317064497
@@ -301,15 +306,15 @@
             "date": "2026-11-11",
             "status": "timeout",
             "run_id": 43044562977
-          },
-          {
-            "date": "2026-11-10",
-            "status": "success",
-            "run_id": 42840441461
           }
         ],
         "OnePhaseCommit_Serializable": [
           {
+            "date": "2026-12-15",
+            "status": "success",
+            "run_id": 49570958877
+          },
+          {
             "date": "2026-12-14",
             "status": "success",
             "run_id": 49317064497
@@ -453,15 +458,15 @@
             "date": "2026-11-11",
             "status": "timeout",
             "run_id": 43044562977
-          },
-          {
-            "date": "2026-11-10",
-            "status": "failure",
-            "run_id": 42840441461
           }
         ],
         "RCSI": [
           {
+            "date": "2026-12-15",
+            "status": "success",
+            "run_id": 49570958877
+          },
+          {
             "date": "2026-12-14",
             "status": "success",
             "run_id": 49317064497
@@ -605,15 +610,15 @@
             "date": "2026-11-11",
             "status": "timeout",
             "run_id": 43044562977
-          },
-          {
-            "date": "2026-11-10",
-            "status": "success",
-            "run_id": 42840441461
           }
         ],
         "ReadCommitted": [
           {
+            "date": "2026-12-15",
+            "status": "success",
+            "run_id": 49570958877
+          },
+          {
             "date": "2026-12-14",
             "status": "success",
             "run_id": 49317064497
@@ -757,15 +762,15 @@
             "date": "2026-11-11",
             "status": "timeout",
             "run_id": 43044562977
-          },
-          {
-            "date": "2026-11-10",
-            "status": "failure",
-            "run_id": 42840441461
           }
         ],
         "Serializable": [
           {
+            "date": "2026-12-15",
+            "status": "success",
+            "run_id": 49570958877
+          },
+          {
             "date": "2026-12-14",
             "status": "success",
             "run_id": 49317064497
@@ -909,14 +914,14 @@
             "date": "2026-11-11",
             "status": "timeout",
             "run_id": 43044562977
-          },
-          {
-            "date": "2026-11-10",
-            "status": "success",
-            "run_id": 42840441461
           }
         ],
         "Transfers_SI": [
+          {
+            "date": "2026-12-15",
+            "status": "success",
+            "run_id": 49570958877
+          },
           {
             "date": "2026-12-14",
             "status": "success",
@@ -1061,11 +1066,6 @@
             "date": "2026-11-11",
             "status": "timeout",
             "run_id": 43044562977
-          },
-          {
-            "date": "2026-11-10",
-            "status": "success",
-            "run_id": 42840441461
           }
         ]
       }
