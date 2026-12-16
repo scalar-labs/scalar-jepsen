@@ -14,6 +14,9 @@
 (def ^:private expose-loadbalancers!
   #'cluster/expose-loadbalancers!)
 
+(def ^:private restart-nodes!
+  #'cluster/restart-nodes!)
+
 (defn- lb-service
   [name ingress]
   {:metadata {:name name}
@@ -214,3 +217,21 @@
       (is (= "Backend does not support the file-io nemesis"
              (ex-message exception)))
       (is (= {:db :managed} (ex-data exception))))))
+
+(deftest restart-nodes-test
+  (let [kubectl! (spy/spy)
+        running-node {:metadata {:name "node"}
+                      :status {:phase "Running"}}
+        pods (spy/stub {:items (repeat 3 running-node)})
+        wait! (spy/spy)]
+    (with-redefs [k8s/kubectl! kubectl!
+                  k8s/pods pods
+                  k8s/wait! wait!]
+      (restart-nodes! {}))
+    (is (spy/called-with? kubectl! {} :delete :pods
+                          :-l "app.kubernetes.io/app=scalardb-cluster"
+                          :-n "default" :--wait=false))
+    (is (spy/called-with? wait! {} {:resource "pod"
+                                    :selector "app.kubernetes.io/app=scalardb-cluster"
+                                    :for "condition=Ready"
+                                    :timeout "120s"}))))

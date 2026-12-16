@@ -30,6 +30,7 @@
 (defprotocol DbExtension
   (live-nodes [this test])
   (wait-for-recovery [this test])
+  (restart-nodes! [this test])
   (create-table-opts [this test])
   (create-properties [this test])
   (create-storage-properties [this test]))
@@ -54,6 +55,7 @@
     DbExtension
     (live-nodes [_ test] (live-nodes ext-db test))
     (wait-for-recovery [_ test] (wait-for-recovery ext-db test))
+    (restart-nodes! [_ test] (restart-nodes! ext-db test))
     (create-table-opts [_ test] (create-table-opts ext-db test))
     (create-properties [_ test] (create-properties ext-db test))
     (create-storage-properties

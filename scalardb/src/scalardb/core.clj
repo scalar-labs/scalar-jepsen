@@ -13,6 +13,8 @@
 (def ^:const RETRIES 20)
 (def ^:const RETRIES_FOR_ADDING_TABLES 5)
 (def ^:const RETRIES_FOR_RECONNECTION 3)
+(def ^:const FAILURES_BEFORE_RECOVERY 5)
+(def ^:const MAX_RECOVERIES 2)
 (def ^:private ^:const NUM_FAILURES_FOR_RECONNECTION 1000)
 (def ^:private ^:const MAX_WAIT_MILLIS 32000)
 (def ^:const INITIAL_TABLE_ID 1)
@@ -125,6 +127,13 @@
   [test]
   (prepare-service! test :transaction))
 
+(defn recover-connection!
+  "Restart the DB nodes when supported, then reconnect the client."
+  [test]
+  (when-let [db (:db test)]
+    (ext/restart-nodes! db test))
+  (prepare-transaction-service! test))
+
 (defn check-transaction-connection!
   [test]
   (when-not @(:transaction test)
@@ -157,20 +166,33 @@
   (doseq [tx txs] (try (.rollback tx)
                        (catch Exception e (warn e "Rolling back the transaction failed")))))
 
+(defn with-retry-and-recovery
+  [connect-fn recover-fn test f]
+  (loop [tries RETRIES
+         failures 0]
+    (when (< tries RETRIES)
+      (exponential-backoff (- RETRIES tries)))
+    (when (zero? (mod tries RETRIES_FOR_RECONNECTION))
+      (connect-fn test))
+    (if-let [results (f)]
+      results
+      (let [failures (inc failures)]
+        (when (and recover-fn
+                   (zero? (mod failures FAILURES_BEFORE_RECOVERY))
+                   (<= (quot failures FAILURES_BEFORE_RECOVERY) MAX_RECOVERIES))
+          (try
+            (recover-fn test)
+            (catch Exception e
+              (warn e "Recovery failed"))))
+        (if (pos? tries)
+          (recur (dec tries) failures)
+          (throw (ex-info "Failed to read records"
+                          {:cause "Failed to read records"})))))))
+
 (defmacro with-retry
   "If the result of the body is nil, it retries it"
   [connect-fn test & body]
-  `(loop [tries# RETRIES]
-     (when (< tries# RETRIES)
-       (exponential-backoff (- RETRIES tries#)))
-     (when (zero? (mod tries# RETRIES_FOR_RECONNECTION))
-       (~connect-fn ~test))
-     (if-let [results# ~@body]
-       results#
-       (if (pos? tries#)
-         (recur (dec tries#))
-         (throw (ex-info "Failed to read records"
-                         {:cause "Failed to read records"}))))))
+  `(with-retry-and-recovery ~connect-fn nil ~test (fn [] ~@body)))
 
 (defn- retry-when-exception*
   [tries f args fallback]
