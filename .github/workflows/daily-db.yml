@@ -97,15 +97,11 @@ jobs:
           docker load -i docker-cache/images.tar
         fi
 
-    - name: Cache epoch
-      id: epoch
-      run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
-
     - name: Cache m2 repository
       uses: actions/cache@v5
       with:
         path: m2-cache
-        key: ${{ runner.os }}-m2-db-${{ hashFiles('**/project.clj') }}-${{ steps.epoch.outputs.week }}
+        key: ${{ runner.os }}-m2-db-${{ hashFiles('**/project.clj') }}-${{ github.run_id }}-${{ github.run_attempt }}
         restore-keys: |
           ${{ runner.os }}-m2-db-${{ hashFiles('**/project.clj') }}-
           ${{ runner.os }}-m2-db-
