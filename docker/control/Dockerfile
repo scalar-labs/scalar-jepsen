@@ -13,7 +13,7 @@ RUN apt-get -y -q update && \
         graphviz \
         vim
 
-RUN wget https://raw.githubusercontent.com/technomancy/leiningen/stable/bin/lein && \
+RUN wget -O lein "https://codeberg.org/leiningen/leiningen/raw/branch/stable/bin/lein" && \
     mv lein /usr/bin && \
     chmod +x /usr/bin/lein && \
     lein self-install
