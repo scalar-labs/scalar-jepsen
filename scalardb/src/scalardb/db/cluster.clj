@@ -289,6 +289,16 @@
        (throw (ex-info "Timed out waiting for pods"
                        {:causes "Some pod couldn't start"}))))))
 
+(defn- restart-nodes!
+  "Restart the ScalarDB Cluster node pods so they re-resolve the backend DB
+  endpoints and drop stale connections, then wait until they are ready."
+  [test]
+  (info "restarting ScalarDB Cluster nodes...")
+  (k8s/kubectl! test :delete :pods :-l NODE_SELECTOR
+                :-n (k8s/namespace test) :--wait=false)
+  (wait-for-pods-deleted! test {:selector NODE_SELECTOR})
+  (wait-for-recovery test))
+
 (defn db
   "Setup ScalarDB Cluster."
   [backend-db]
@@ -329,6 +339,7 @@
   ext/DbExtension
   (live-nodes [_ test] (running-pods? test))
   (wait-for-recovery [_ test] (wait-for-recovery test))
+  (restart-nodes! [_ test] (restart-nodes! test))
   (create-table-opts [_ test]
     (if (satisfies? cluster-db/ClusterDbTableOptions backend-db)
       (cluster-db/create-table-opts backend-db test)

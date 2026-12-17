@@ -143,6 +143,7 @@
   ext/DbExtension
   (live-nodes [_ test] (live-node? test))
   (wait-for-recovery [_ test] (wait-for-recovery test))
+  (restart-nodes! [_ _])
   (create-table-opts [_ _] {})
   (create-properties
     [_ test]

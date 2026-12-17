@@ -46,6 +46,7 @@
     ext/DbExtension
     (live-nodes [_ _] ["n1" "n2" "n3"])
     (wait-for-recovery [_ _])
+    (restart-nodes! [_ _])
     (create-table-opts [_ _])
     (create-properties [_ _])
     (create-storage-properties [_ _])))
@@ -150,6 +151,40 @@
       (is (spy/called-n-times? scalar/exponential-backoff scalardb.core/RETRIES))
       (is (spy/called-n-times? scalar/prepare-storage-service!
                                (+ (quot scalar/RETRIES scalar/RETRIES_FOR_RECONNECTION) 1))))))
+
+(deftest with-retry-and-recovery-fail-test
+  (with-redefs [scalar/exponential-backoff (spy/spy)]
+    (let [connect-fn (spy/spy)
+          recover-fn (spy/spy)]
+      (is (thrown? clojure.lang.ExceptionInfo
+                   (scalar/with-retry-and-recovery
+                     connect-fn recover-fn {} (constantly nil))))
+      (is (spy/called-n-times? scalar/exponential-backoff scalar/RETRIES))
+      (is (spy/called-n-times? connect-fn
+                               (+ (quot scalar/RETRIES scalar/RETRIES_FOR_RECONNECTION) 1)))
+      (is (spy/called-n-times? recover-fn scalar/MAX_RECOVERIES)))))
+
+(deftest with-retry-and-recovery-success-test
+  (let [connect-fn (spy/spy)
+        recover-fn (spy/spy)
+        result (scalar/with-retry-and-recovery connect-fn recover-fn {}
+                 (constantly :ok))]
+    (is (= :ok result))
+    (is (spy/not-called? recover-fn))))
+
+(deftest with-retry-macro-test
+  ;; usable from namespaces other than scalardb.core
+  (is (= :ok (scalar/with-retry (fn [_]) {} :ok))))
+
+(deftest with-retry-and-recovery-recover-fails-test
+  (with-redefs [scalar/exponential-backoff (spy/spy)]
+    (let [attempts (atom 0)
+          recover-fn (spy/mock (fn [_] (throw (ex-info "boom" {}))))
+          result (scalar/with-retry-and-recovery
+                   (fn [_]) recover-fn {}
+                   #(when (< 5 (swap! attempts inc)) :ok))]
+      (is (= :ok result))
+      (is (spy/called-once? recover-fn)))))
 
 (deftest compute-exponential-backoff-test
   (is (= 2000 (scalar/compute-exponential-backoff 1)))
