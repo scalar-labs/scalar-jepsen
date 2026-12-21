@@ -100,7 +100,7 @@ jobs:
       run: |
         if [ ! -f docker-cache/images.tar ]; then
           mkdir -p docker-cache
-          docker save $(docker compose -f docker/docker-compose.yaml images -q | sort -u) -o docker-cache/images.tar
+          docker save $(docker compose -f docker/docker-compose.yaml config --images | sort -u) -o docker-cache/images.tar
         fi
 
     - name: Wait for containers to be ready
