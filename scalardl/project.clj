@@ -15,7 +15,10 @@
                  [com.scalar-labs/scalardb-schema-loader "4.0.0-SNAPSHOT"]
                  [cc.qbits/alia "5.0.0" :exclusions [org.apache.commons/commons-lang3]]
                  [cc.qbits/hayt "4.1.0" :exclusions [org.apache.commons/commons-lang3]]]
-  :repositories {"sonartype" "https://central.sonatype.com/repository/maven-snapshots/"}
+  :repositories ^:replace [["central-mirror" {:url "https://maven-central.storage-download.googleapis.com/maven2/" :snapshots false}]
+                           ["clojars" "https://repo.clojars.org/"]
+                           ["sonatype" "https://central.sonatype.com/repository/maven-snapshots/"]
+                           ["central" {:url "https://repo1.maven.org/maven2/" :snapshots false}]]
   :profiles {:dev {:dependencies [[tortue/spy "2.0.0"]]
                    :plugins [[lein-cloverage "1.1.2"]]}
              :use-released {:dependencies [[com.scalar-labs/scalardl-java-client-sdk "4.0.0-SNAPSHOT"

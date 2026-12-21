@@ -11,7 +11,10 @@
                  [clj-commons/clj-yaml "1.0.29"]
                  [com.scalar-labs/scalardb-schema-loader "4.0.0-SNAPSHOT" :exclusions [com.scalar-labs/scalardb]]
                  [environ "1.2.0"]]
-  :repositories {"sonatype" "https://central.sonatype.com/repository/maven-snapshots/"}
+  :repositories ^:replace [["central-mirror" {:url "https://maven-central.storage-download.googleapis.com/maven2/" :snapshots false}]
+                           ["clojars" "https://repo.clojars.org/"]
+                           ["sonatype" "https://central.sonatype.com/repository/maven-snapshots/"]
+                           ["central" {:url "https://repo1.maven.org/maven2/" :snapshots false}]]
   :profiles {:dev {:dependencies [[tortue/spy "2.0.0"]]
                    :plugins [[lein-cloverage "1.1.2"]]}
              :use-released {:dependencies [[com.scalar-labs/scalardb "4.0.0-SNAPSHOT"
