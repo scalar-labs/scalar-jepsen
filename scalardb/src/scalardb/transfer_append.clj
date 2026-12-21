@@ -153,10 +153,11 @@
 (defn scan-all-records-with-retry
   [test n]
   (scalar/check-transaction-connection! test)
-  (scalar/with-retry
+  (scalar/with-retry-and-recovery
     scalar/prepare-transaction-service!
+    scalar/recover-connection!
     test
-    (scan-all-records test n)))
+    #(scan-all-records test n)))
 
 (defrecord TransferClient [initialized? n initial-balance max-txs]
   client/Client

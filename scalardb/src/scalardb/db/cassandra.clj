@@ -13,6 +13,7 @@
   ext/DbExtension
   (live-nodes [_ test] (cassandra/live-nodes test))
   (wait-for-recovery [_ test] (cassandra/wait-rf-nodes test))
+  (restart-nodes! [_ _])
   (create-table-opts
     [_ test]
     {CassandraAdmin/REPLICATION_STRATEGY
