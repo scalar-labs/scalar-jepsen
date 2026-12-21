@@ -295,8 +295,7 @@
   [test]
   (info "restarting ScalarDB Cluster nodes...")
   (k8s/kubectl! test :delete :pods :-l NODE_SELECTOR
-                :-n (k8s/namespace test) :--wait=false)
-  (wait-for-pods-deleted! test {:selector NODE_SELECTOR})
+                :-n (k8s/namespace test) :--timeout WIPE_TIMEOUT)
   (wait-for-recovery test))
 
 (defn db

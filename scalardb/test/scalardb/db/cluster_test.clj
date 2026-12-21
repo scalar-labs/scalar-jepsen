@@ -230,7 +230,7 @@
       (restart-nodes! {}))
     (is (spy/called-with? kubectl! {} :delete :pods
                           :-l "app.kubernetes.io/app=scalardb-cluster"
-                          :-n "default" :--wait=false))
+                          :-n "default" :--timeout "180s"))
     (is (spy/called-with? wait! {} {:resource "pod"
                                     :selector "app.kubernetes.io/app=scalardb-cluster"
                                     :for "condition=Ready"
