@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-22T17:19:44Z",
+  "last_updated": "2026-12-23T13:13:04Z",
   "suites": {
     "scalardb": {
       "workflow": "Daily ScalarDB test",
@@ -1536,6 +1536,11 @@
       "tests": {
         "AlloyDB_Elle": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -1679,15 +1684,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "AlloyDB_Transfers": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -1831,15 +1836,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "ClientSideOptimizations": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -1983,15 +1988,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "Db2_Elle": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -2135,15 +2140,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "Db2_Transfers": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -2287,15 +2292,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "failure",
-            "run_id": 44282745621
           }
         ],
         "GroupCommit": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -2439,15 +2444,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "MariaDB_Elle": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -2591,15 +2596,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "MariaDB_Transfers": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -2743,15 +2748,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "MySQL_Elle": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -2895,15 +2900,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "MySQL_Transfers": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -3047,15 +3052,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "failure",
-            "run_id": 44282745621
           }
         ],
         "OnePhaseCommit_SI": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -3199,15 +3204,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "OnePhaseCommit_Serializable": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -3351,15 +3356,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "Oracle_Elle": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -3503,15 +3508,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "Oracle_Transfers": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -3655,15 +3660,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "RCSI": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -3807,15 +3812,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "ReadCommitted": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -3959,15 +3964,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "SQLServer_Elle": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -4111,15 +4116,15 @@
             "date": "2026-11-19",
             "status": "timeout",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "SQLServer_Transfers": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -4263,15 +4268,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "Serializable": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -4415,15 +4420,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "TiDB_Elle": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -4567,15 +4572,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "TiDB_Transfers": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -4719,15 +4724,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "Transfers_SI": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -4871,15 +4876,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "YugabyteDB_Elle": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -5023,15 +5028,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "YugabyteDB_Transfers": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "timeout",
             "run_id": 51030283199
@@ -5175,15 +5180,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "Cassandra_Elle": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -5327,15 +5332,15 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ],
         "Cassandra_Transfers": [
           {
+            "date": "2026-12-23",
+            "status": "success",
+            "run_id": 51305706287
+          },
+          {
             "date": "2026-12-22",
             "status": "success",
             "run_id": 51030283199
@@ -5479,11 +5484,6 @@
             "date": "2026-11-19",
             "status": "success",
             "run_id": 44503030011
-          },
-          {
-            "date": "2026-11-18",
-            "status": "success",
-            "run_id": 44282745621
           }
         ]
       }
