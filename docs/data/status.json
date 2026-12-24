@@ -1,11 +1,16 @@
 {
-  "last_updated": "2026-12-24T14:41:44Z",
+  "last_updated": "2026-12-24T16:59:18Z",
   "suites": {
     "scalardb": {
       "workflow": "Daily ScalarDB test",
       "tests": {
         "GroupCommit": [
           {
+            "date": "2026-12-24",
+            "status": "success",
+            "run_id": 51610543778
+          },
+          {
             "date": "2026-12-23",
             "status": "success",
             "run_id": 51363492833
@@ -149,15 +154,15 @@
             "date": "2026-11-20",
             "status": "success",
             "run_id": 44759503720
-          },
-          {
-            "date": "2026-11-19",
-            "status": "success",
-            "run_id": 44550626692
           }
         ],
         "OnePhaseCommit_SI": [
           {
+            "date": "2026-12-24",
+            "status": "success",
+            "run_id": 51610543778
+          },
+          {
             "date": "2026-12-23",
             "status": "success",
             "run_id": 51363492833
@@ -301,15 +306,15 @@
             "date": "2026-11-20",
             "status": "success",
             "run_id": 44759503720
-          },
-          {
-            "date": "2026-11-19",
-            "status": "success",
-            "run_id": 44550626692
           }
         ],
         "OnePhaseCommit_Serializable": [
           {
+            "date": "2026-12-24",
+            "status": "success",
+            "run_id": 51610543778
+          },
+          {
             "date": "2026-12-23",
             "status": "success",
             "run_id": 51363492833
@@ -453,15 +458,15 @@
             "date": "2026-11-20",
             "status": "success",
             "run_id": 44759503720
-          },
-          {
-            "date": "2026-11-19",
-            "status": "success",
-            "run_id": 44550626692
           }
         ],
         "RCSI": [
           {
+            "date": "2026-12-24",
+            "status": "success",
+            "run_id": 51610543778
+          },
+          {
             "date": "2026-12-23",
             "status": "success",
             "run_id": 51363492833
@@ -605,15 +610,15 @@
             "date": "2026-11-20",
             "status": "success",
             "run_id": 44759503720
-          },
-          {
-            "date": "2026-11-19",
-            "status": "success",
-            "run_id": 44550626692
           }
         ],
         "ReadCommitted": [
           {
+            "date": "2026-12-24",
+            "status": "success",
+            "run_id": 51610543778
+          },
+          {
             "date": "2026-12-23",
             "status": "success",
             "run_id": 51363492833
@@ -757,15 +762,15 @@
             "date": "2026-11-20",
             "status": "success",
             "run_id": 44759503720
-          },
-          {
-            "date": "2026-11-19",
-            "status": "success",
-            "run_id": 44550626692
           }
         ],
         "Serializable": [
           {
+            "date": "2026-12-24",
+            "status": "success",
+            "run_id": 51610543778
+          },
+          {
             "date": "2026-12-23",
             "status": "success",
             "run_id": 51363492833
@@ -909,15 +914,15 @@
             "date": "2026-11-20",
             "status": "success",
             "run_id": 44759503720
-          },
-          {
-            "date": "2026-11-19",
-            "status": "success",
-            "run_id": 44550626692
           }
         ],
         "Transfers_SI": [
           {
+            "date": "2026-12-24",
+            "status": "success",
+            "run_id": 51610543778
+          },
+          {
             "date": "2026-12-23",
             "status": "success",
             "run_id": 51363492833
@@ -1061,11 +1066,6 @@
             "date": "2026-11-20",
             "status": "success",
             "run_id": 44759503720
-          },
-          {
-            "date": "2026-11-19",
-            "status": "success",
-            "run_id": 44550626692
           }
         ]
       }
