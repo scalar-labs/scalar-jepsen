@@ -48,6 +48,35 @@ gh api --paginate \
         -D "triages/${name#triage-}" -R "${GITHUB_REPOSITORY}" || true
     done
 
+RUN_URL="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+# test name links to its job page (its console shows the tail of the Jepsen output)
+declare -A job_urls
+if [ -n "$JOB_PREFIX" ]; then
+  while IFS=$'\t' read -r name url; do job_urls["$name"]="$url"; done < <(
+    gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs" \
+      --jq ".jobs[] | select(.name | startswith(\"${JOB_PREFIX}\")) | \"\(.name | ltrimstr(\"${JOB_PREFIX}\"))\t\(.html_url)\"")
+fi
+
+# test name links to "<url|logs (size)>" for its logs-<name> artifact, if one was uploaded
+declare -A log_links
+while IFS=$'\t' read -r name id size; do
+  log_links["${name#logs-}"]="<${RUN_URL}/artifacts/${id}|logs> (${size})"
+done < <(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" \
+  --jq '.artifacts[] | select(.name | startswith("logs-"))
+        | "\(.name)\t\(.id)\t\(.size_in_bytes
+             | if . >= 1073741824 then "\(. * 10 / 1073741824 | floor / 10) GB"
+               elif . >= 1048576 then "\(. / 1048576 | floor) MB"
+               else "\(. / 1024 | floor) KB" end)"')
+
+# "- <job page|name> (label) · <logs>"
+entry() {
+  local name="$1" extra="$2"
+  local line="- <${job_urls[$name]:-$RUN_URL}|${name}>${extra}"
+  [ -n "${log_links[$name]:-}" ] && line+=" · ${log_links[$name]}"
+  echo "$line"
+}
+
 # Extract the triage label for a given test, if any.
 get_label() {
   local triage="triages/$1/triage.md"
@@ -75,9 +104,9 @@ for file in results/result-*.txt; do
       suffix=""
       [ -n "$label" ] && suffix=" ($label)"
       if [ "$status" = "timeout" ]; then
-        timeouts+=("- $name$suffix")
+        timeouts+=("$(entry "$name" "$suffix")")
       else
-        failures+=("- $name$suffix")
+        failures+=("$(entry "$name" "$suffix")")
       fi
     fi
   done < "$file"
@@ -89,7 +118,7 @@ if [ -n "$JOB_PREFIX" ]; then
   while IFS= read -r expected; do
     [ -n "$expected" ] || continue
     if [ -z "${found_tests[$expected]:-}" ]; then
-      timeouts+=("- $expected (no result)")
+      timeouts+=("$(entry "$expected" " (no result)")")
     fi
   done < <(
     gh api --paginate \
