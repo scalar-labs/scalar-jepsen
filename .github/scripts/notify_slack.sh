@@ -66,7 +66,8 @@ done < <(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN
   --jq '.artifacts[] | select(.name | startswith("logs-"))
         | "\(.name)\t\(.id)\t\(.size_in_bytes
              | if . >= 1073741824 then "\(. * 10 / 1073741824 | floor / 10) GB"
-               else "\(. / 1048576 | floor) MB" end)"')
+               elif . >= 1048576 then "\(. / 1048576 | floor) MB"
+               else "\(. / 1024 | floor) KB" end)"')
 
 # "- <job page|name> (label) · <logs>"
 entry() {
