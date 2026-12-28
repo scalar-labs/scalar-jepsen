@@ -11,7 +11,7 @@
            (com.scalar.db.transaction.consensuscommit CoordinatorStateAccessor)))
 
 (def ^:const RETRIES 20)
-(def ^:const RETRIES_FOR_ADDING_TABLES 5)
+(def ^:const RETRIES_FOR_ADDING_TABLES 1)
 (def ^:const RETRIES_FOR_RECONNECTION 3)
 (def ^:const FAILURES_BEFORE_RECOVERY 5)
 (def ^:const MAX_RECOVERIES 2)
